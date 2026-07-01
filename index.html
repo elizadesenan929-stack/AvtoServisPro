@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avtomobil Servisi İdarəetmə Sistemi</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- LOGIN PANELİ -->
+<div id="loginPanel" class="login">
+
+<h2 class="title">🚗 Avtomobil Servisi İdarəetmə Sistemi</h2>
+
+<input id="username" placeholder="İstifadəçi">
+<input id="password" type="password" placeholder="Şifrə">
+
+<div class="loginBtns">
+
+<button id="loginBtn" onclick="login()">Daxil ol</button>
+
+<button id="registerBtn" onclick="qeydiyyat()">Qeydiyyat</button>
+
+<button id="changePassBtn" onclick="parolDeyis()">Parolu dəyiş</button>
+
+<button id="forgotPassBtn" onclick="sifreniUnutdum()">Şifrəni unutmuşam</button>
+
+</div>
+
+<br><br>
+</a>
+
+<div id="telimatBox" style="display:none;margin-top:15px;padding:15px;border:1px solid #2196f3;border-radius:8px;background:#eef7ff;text-align:left;">
+
+<h3 id="guideTitle"></h3>
+
+<p id="guide1"></p>
+
+<p id="guide2"></p>
+
+<p id="guide3"></p>
+
+<p id="guide4"></p>
+
+<p id="guide5"></p>
+
+<button id="guideCloseBtn" onclick="baglaTelimat()">Bağla</button>
+
+<br>
+
+</div>
+<div class="langMenu">
+
+<button id="langBtn" onclick="toggleLangMenu()">
+🌐 Language ▼
+</button>
+
+<div id="langList" class="langList">
+
+<div onclick="secDil('az')">🇦🇿 Azərbaycan</div>
+<div onclick="secDil('tr')">🇹🇷 Türkçe</div>
+<div onclick="secDil('en')">🇬🇧 English</div>
+<div onclick="secDil('ru')">🇷🇺 Русский</div>
+<div onclick="secDil('de')">🇩🇪 Deutsch</div>
+<div onclick="secDil('fr')">🇫🇷 Français</div>
+<div onclick="secDil('es')">🇪🇸 Español</div>
+<div onclick="secDil('it')">🇮🇹 Italiano</div>
+<div onclick="secDil('ar')">🇸🇦 العربية</div>
+<div onclick="secDil('zh')">🇨🇳 中文</div>
+
+</div>
+
+</div>
+    
+    <a id="guideLink" class="telimat-link" onclick="ilkinTelimatiGoster()">
+ℹ️ İlkin istifadəçi təlimatı
+</a>
+</div>
+
+<!-- ƏSAS PANEL -->
+ <div id="mainPanel" class="container" style="display:none;">
+
+<h1>Avtomobil Servisi İdarəetmə Sistemi</h1>
+<div class="infoPanel">
+
+<div class="infoBox">
+<h3>Əməliyyat sayı</h3>
+<span id="emeliyyatSayi">0</span>
+</div>
+
+<div class="infoBox">
+<h3>Gəlir</h3>
+<span id="umumiGelir">0</span>
+</div>
+
+<div class="infoBox">
+<h3>Borc</h3>
+<span id="umumiBorc">0</span>
+</div>
+
+</div>
+<div class="topMenu">
+
+<button class="moreBtn" onclick="moreAc()">
+⋮
+</button>
+
+<div id="moreMenu" class="gearMenu">
+
+<button id="pdfBtn" onclick="pdfYukle()">📄 PDF</button>
+
+<button id="excelBtn" onclick="excelYukle()">📊 Excel</button>
+
+<button id="trashBtn" onclick="zibilQutusu()">🗑️ Zibil qutusu</button>
+
+<button id="restoreBtn" onclick="berpaEt()">↩️ Bərpa et</button>
+
+<button id="backupBtn" onclick="backupYukle()">💾 Backup</button>
+
+<button id="restoreBtn2" onclick="restoreYukle()">📂 Restore</button>
+<input type="file" id="restoreFile" accept=".json" style="display:none">
+
+<button id="logoutBtn" onclick="logout()">🚪 Çıxış</button>
+
+</div>
+
+</div>
+
+<input id="axtar" placeholder="Axtar..." onkeyup="goster()">
+<select id="statusFilter" onchange="goster()">
+
+<option value="Hamısı">Hamısı</option>
+
+<option value="Gözləyir">⏳ Gözləyir</option>
+
+<option value="Təmir gedir">🔧 Təmir gedir</option>
+
+<option value="Bitdi">✅ Bitdi</option>
+
+</select>
+
+<input id="ad" placeholder="Sürücü ">
+
+<input id="telefon" placeholder="Telefon nömrəsi">
+
+<input id="marka" placeholder="Avtomobil markası">
+
+<input id="nomre" placeholder="Avtomobil nömrəsi">
+
+<input id="xidmet" placeholder="Xidmət növü">
+
+<select id="status">
+
+<option value="">Status</option>
+
+<option value="Gözləyir">
+⏳ Gözləyir
+</option>
+
+<option value="Təmir gedir">
+🔧 Təmir gedir
+</option>
+
+<option value="Bitdi">
+✅ Bitdi
+</option>
+
+</select>
+
+<select id="valyuta">
+    <option value="₼ ">₼</option>
+    <option value="$ ">$</option>
+    <option value="€ ">€</option>
+    <option value="₺ ">₺</option>
+    <option value="₽ ">₽</option>
+    <option value="£ ">£</option>
+    <option value="¥ ">¥</option>
+    <option value="¥ ">¥</option>
+    <option value="₩ ">₩</option>
+    <option value="₹ ">₹</option>
+</select>
+
+<input id="xerci" type="number" placeholder="Ümumi xərc">
+
+<input id="odenildi" type="number" placeholder="Ödənildi">
+
+<input id="borc" type="number" placeholder="Borc" readonly>
+
+<button id="saveBtn" onclick="yaddaSaxla()" class="saveBtn">
+Yadda Saxla
+</button>
+
+<br><br>
+
+<table>
+
+<thead>
+<tr>
+<th>Sifariş №</th>
+<th>Sürücü</th>
+<th>Telefon </th>
+<th>Avtomobil markası</th>
+<th>Avtomobil nömrəsi</th>
+<th>Xidmət növü</th>
+<th>Status</th>
+<th>Ümumi xərc</th>
+<th>Ödənildi</th>
+<th>Borc</th>
+<th>Əməliyyat</th>
+</tr>
+</thead>
+
+<tbody id="cedvel">
+
+</tbody>
+
+</table>
+<br><br>
+<div class="servisPanel">
+
+<h3 class="servisBasliq">Servis Məlumatları</h3>
+
+<input type="text" id="servisAdi" placeholder="Servis adı">
+
+<input type="text" id="servisUnvan" placeholder="Ünvan">
+
+<input type="text" id="servisTelefon" placeholder="Telefon">
+
+<button id="servisSaveBtn" onclick="servisYaddaSaxla()">
+Yadda saxla
+</button>
+
+</div>
+
+<script>
+let melumatlar =
+JSON.parse(localStorage.getItem("servis")) || [];
+let silinenler =
+JSON.parse(localStorage.getItem("silinenler")) || [];
+function yaddaSaxla(){
+
+let ad = document.getElementById("ad").value.trim();
+let telefon = document.getElementById("telefon").value.trim();
+let marka = document.getElementById("marka").value.trim();
+let nomre = document.getElementById("nomre").value.trim();
+
+let xidmet = document.getElementById("xidmet").value.trim();
+let status = document.getElementById("status").value;
+let valyuta = document.getElementById("valyuta").value;
+
+let xerci = Number(document.getElementById("xerci").value) || 0;
+let odendi = Number(document.getElementById("odenildi").value) || 0;
+let borc = Number(document.getElementById("borc").value) || 0;
+
+
+if(!ad || !telefon || !marka || !nomre || !xidmet){
+
+alert("Bütün xanaları doldurun!");
+return;
+
+}
+
+
+let yeniMelumat = {
+
+id: Date.now(),
+
+ad,
+telefon,
+marka,
+nomre,
+xidmet,
+status,
+valyuta,
+xerci,
+odendi,
+borc
+
+};
+
+
+melumatlar.push(yeniMelumat);
+
+
+localStorage.setItem(
+"servis",
+JSON.stringify(melumatlar)
+);
+
+
+goster();
+
+
+// xanaları təmizlə
+document.getElementById("ad").value = "";
+document.getElementById("telefon").value = "";
+document.getElementById("marka").value = "";
+document.getElementById("nomre").value = "";
+document.getElementById("xidmet").value = "";
+document.getElementById("xerci").value = "";
+document.getElementById("odenildi").value = "";
+document.getElementById("borc").value = "";
+
+
+}
+
+function login() {
+
+    let t = langs[localStorage.getItem("dil") || "az"];
+
+    let u = document.getElementById("username").value;
+    let p = document.getElementById("password").value;
+
+    let savedUser = localStorage.getItem("loginUser") || "admin";
+    let savedPass = localStorage.getItem("loginPass") || "1234";
+
+    if(u === savedUser && p === savedPass) {
+
+        localStorage.setItem("isLoggedIn","true");
+        console.log(localStorage.getItem("loginUser"));
+        console.log(localStorage.getItem("loginPass"));
+
+        document.getElementById("loginPanel").style.display = "none";
+        document.getElementById("mainPanel").style.display = "block";
+let dil = localStorage.getItem("dil");
+
+if(dil){
+    dilDeyis();
+}
+        document.getElementById("moreMenu").style.display = "none";
+
+    } else {
+       alert(t.wrong);
+    }
+}
+document.getElementById("username").addEventListener("keydown", function(e){
+
+if(e.key === "Enter"){
+login();
+}
+
+});
+
+document.getElementById("password").addEventListener("keydown", function(e){
+
+if(e.key === "Enter"){
+login();
+}
+
+});
+    function logout() {
+      localStorage.removeItem("isLoggedIn");
+        document.getElementById("loginPanel").style.display = "block";
+        document.getElementById("mainPanel").style.display = "none";
+        document.getElementById("moreMenu").style.display = "none";
+    }
+
+    function dilAc() {
+        let d = document.getElementById("dilMenu");
+        d.style.display = d.style.display === "none" ? "block" : "none";
+    }
+
+function ilkinTelimatiGoster(){
+
+  console.log(document.getElementById("guideTitle"));
+
+let dil = localStorage.getItem("dil") || "az";
+let t = langs[dil];
+
+document.getElementById("guideTitle").innerHTML =
+"<span style='color:red'>" + t.guideTitle + "</span>";
+
+document.getElementById("guide1").innerText = t.guide1;
+document.getElementById("guide2").innerText = t.guide2;
+document.getElementById("guide3").innerText = t.guide3;
+document.getElementById("guide4").innerText = t.guide4;
+document.getElementById("guide5").innerText = t.guide5;
+document.getElementById("guideCloseBtn").innerText = t.close;
+
+document.getElementById("telimatBox").style.display="block";
+
+}
+
+function baglaTelimat(){
+
+document.getElementById("telimatBox").style.display="none";
+
+}
+
+    function elaveEt() {
+        let ad = document.getElementById("ad").value;
+        let marka = document.getElementById("marka").value;
+        melumatlar.push({ad, marka});
+        localStorage.setItem("servis", JSON.stringify(melumatlar));
+        goster();
+    }
+
+function qeydiyyat(){
+
+let t = langs[localStorage.getItem("dil") || "az"];
+
+if(localStorage.getItem("loginUser")){
+
+alert(t.registerExists);
+
+return;
+
+}
+
+let user = prompt(t.enterUser);
+if(!user) return;
+
+let pass = prompt(t.enterPass);
+if(!pass) return;
+
+let adminKod = prompt(t.enterAdmin);
+if(!adminKod) return;
+
+let adminKod2 = prompt(t.repeatAdmin);
+if(!adminKod2) return;
+
+if(adminKod !== adminKod2){
+
+alert(t.adminMismatch);
+
+return;
+
+}
+
+localStorage.setItem("loginUser", user);
+localStorage.setItem("loginPass", pass);
+localStorage.setItem("adminCode", adminKod);
+
+alert(t.registerSuccess);
+
+}
+function qeydiyyatiSil(){
+
+localStorage.removeItem("loginUser");
+localStorage.removeItem("loginPass");
+localStorage.removeItem("adminCode");
+localStorage.removeItem("isLoggedIn");
+
+alert("Qeydiyyat silindi.");
+
+}
+function sifreniUnutdum(){
+
+  let t = langs[localStorage.getItem("dil") || "az"];
+let adminKod = prompt(t.enterAdminCode);
+if(!adminKod) return;
+
+let saxlanilanKod = localStorage.getItem("adminCode");
+
+if(adminKod !== saxlanilanKod){
+
+alert(t.adminCodeWrong);
+
+return;
+
+}
+
+let yeniParol = prompt(t.enterRecoveredPass);
+if(!yeniParol) return;
+
+let yeniParol2 = prompt(t.repeatRecoveredPass);
+if(!yeniParol2) return;
+
+if(yeniParol !== yeniParol2){
+
+alert(t.passwordsMismatch);
+
+return;
+
+}
+
+localStorage.setItem("loginPass", yeniParol);
+
+alert(t.passRecovered);
+
+}
+function parolDeyis(){
+
+  let t = langs[localStorage.getItem("dil") || "az"];
+
+let kohneKod = prompt(t.enterCurrentPass);
+
+if(!kohneKod) return;
+
+let saxlanilanKod = localStorage.getItem("loginPass");
+
+if(kohneKod !== saxlanilanKod){
+
+alert(t.currentPassWrong);
+
+return;
+
+}
+
+let yeniKod = prompt(t.enterNewPass);
+
+if(!yeniKod) return;
+
+localStorage.setItem("loginPass", yeniKod);
+
+alert(t.passChanged);
+
+}
+const langs = {
+
+az:{
+title:"🚗 Avtomobil Servisi İdarəetmə Sistemi",
+user:"İstifadəçi",
+pass:"Şifrə",
+login:"Daxil ol",
+register:"Qeydiyyat",
+change:"Parolu dəyiş",
+forgot:"Şifrəni unutmuşam",
+logout:"Çıxış",
+driver:"Sürücü adı",
+car:"Avtomobil Markası",
+add:"Əlavə et",
+driverCol:"Sürücü",
+carCol:"Avtomobil",
+operation:"Əməliyyat",
+delete:"Sil",
+wrong:"Məlumatlar yanlışdır!",
+info:"Sistemdən istifadə üçün istifadəçi adı və şifrə ilə daxil olun.",
+waiting: "Gözləyir",
+finished: "Bitdi",
+repairing: "Təmir gedir",
+servis:"Servis Məlumatları",
+save:"Yadda saxla",
+search:"Axtar...",
+totalOrders:"Əməliyyat sayı",
+totalIncome:"Gəlir",
+totalDebt:"Borc",
+
+phone:"Telefon",
+number:"Nömrə",
+service:"Xidmət",
+status:"Status",
+currency:"Valyuta",
+expense:"Xərc",
+paid:"Ödənilib",
+orderNo:"Sifariş №",
+driverCol:"Sürücü",
+phoneCol:"Telefon",
+carBrand:"Avtomobil markası",
+carNumber:"Avtomobil nömrəsi",
+serviceType:"Xidmət növü",
+statusCol:"Status",
+totalCost:"Ümumi xərc",
+paidCol:"Ödənildi",
+debtCol:"Borc",
+operationCol:"Əməliyyat",
+receiptTitle:"Ödəniş Qəbzi",
+receiptOrder:"Sifariş №",
+receiptDriver:"Sürücü",
+receiptPhone:"Telefon",
+receiptCar:"Avtomobil",
+receiptNumber:"Nömrə",
+receiptTotal:"Ümumi xərc",
+receiptPaid:"Ödənilib",
+receiptDebt:"Borc",
+receiptAddress:"Adres",
+receiptTel:"Tel",
+pdf:"PDF",
+excel:"Excel",
+trash:"Zibil qutusu",
+restore:"Bərpa et",
+logoutMenu:"Çıxış",
+all:"Hamısı",
+debt:"Borc",
+editBtn:"Redaktə et",
+paidBtn:"Ödənildi",
+receiptBtn:"Qəbz",
+deleteBtn:"Sil",
+payAmount:"Ödənilən məbləği daxil edin",
+deleteQuestion:"Məlumat silinsin?",
+okText:"OK",
+cancelText:"İmtina et",
+trashSuccess:"Məlumat zibil qutusuna göndərildi",
+trashEmpty:"Zibil qutusu boşdur",
+trashList:"Zibil qutusundakı məlumatlar:",
+nothingToRestore:"Bərpa ediləcək məlumat yoxdur",
+restorePrompt:"Neçənci məlumatı bərpa etmək istəyirsiniz?",
+wrongChoice:"Yanlış seçim",
+restoreSuccess:"Məlumat bərpa edildi",
+serviceName:"Servis adı",
+serviceAddress:"Ünvan",
+servicePhone:"Telefon",
+guideTitle:"📘 İlk istifadəçi təlimatı",
+
+guide1:"1. İlk dəfə proqramı açdıqda Qeydiyyat düyməsini basın.",
+
+guide2:"2. İstifadəçi adınızı daxil edin.",
+
+guide3:"3. Şifrənizi yaradın.",
+
+guide4:"4. Administrator kodunu yaradın və təhlükəsiz yerdə saxlayın.",
+
+guide5:"5. Sonra Daxil ol düyməsi ilə sistemə daxil olun.",
+
+close:"Bağla",
+registerExists:"Bu kompüterdə artıq qeydiyyat mövcuddur!",
+enterUser:"İstifadəçi adı daxil edin:",
+enterPass:"Şifrə daxil edin:",
+enterAdmin:"Administrator kodunu daxil edin:",
+repeatAdmin:"Administrator kodunu təkrar daxil edin:",
+adminMismatch:"Administrator kodları uyğun gəlmir!",
+registerSuccess:"Qeydiyyat tamamlandı!",
+info:"Sistemdən istifadə üçün istifadəçi adı və şifrə ilə daxil olun.",
+wrong:"Məlumatlar yanlışdır!",
+
+enterCurrentPass:"Cari şifrəni daxil edin:",
+currentPassWrong:"Cari şifrə yanlışdır!",
+enterNewPass:"Yeni şifrəni daxil edin:",
+passChanged:"Şifrə uğurla dəyişdirildi.",
+
+enterAdminCode:"Administrator kodunu daxil edin:",
+adminCodeWrong:"Administrator kodu yanlışdır!",
+enterRecoveredPass:"Yeni şifrəni daxil edin:",
+passRecovered:"Şifrə uğurla bərpa edildi!",
+repeatRecoveredPass:"Yeni şifrəni təkrar daxil edin:",
+passwordsMismatch:"Şifrələr uyğun gəlmir!",
+restoreSuccess: "Backup uğurla bərpa edildi",
+},
+
+
+tr:{
+title:"🚗 Araç Servisi Yönetim Sistemi",
+user:"Kullanıcı",
+pass:"Şifre",
+login:"Giriş Yap",
+register:"Kayıt Ol",
+change:"Şifre Değiştir",
+forgot:"Şifremi Unuttum",
+logout:"Çıkış",
+driver:"Sürücü adı",
+car:"Araç Markası",
+add:"Ekle",
+driverCol:"Sürücü",
+carCol:"Araç",
+operation:"İşlem",
+delete:"Sil",
+wrong:"Bilgiler yanlış!",
+info:"Sisteme giriş yapın.",
+waiting: "Bekliyor",
+finished: "Tamamlandı",
+repairing: "Onarım sürüyor",
+servis:"Servis Bilgileri",
+save:"Kaydet",
+search:"Ara...",
+totalOrders:"İşlem Sayısı",
+totalIncome:"Gelir",
+totalDebt:"Borç",
+phone:"Telefon",
+number:"Plaka",
+service:"Hizmet",
+status:"Durum",
+currency:"Para Birimi",
+expense:"Maliyet",
+paid:"Ödendi",
+orderNo:"Sipariş No",
+driverCol:"Sürücü",
+phoneCol:"Telefon",
+carBrand:"Araç Markası",
+carNumber:"Plaka",
+serviceType:"Hizmet Türü",
+statusCol:"Durum",
+totalCost:"Toplam Maliyet",
+paidCol:"Ödendi",
+debtCol:"Borç",
+operationCol:"İşlem",
+receiptTitle:"Ödeme Makbuzu",
+receiptOrder:"Sipariş No",
+receiptDriver:"Sürücü",
+receiptPhone:"Telefon",
+receiptCar:"Araç",
+receiptNumber:"Plaka",
+receiptTotal:"Toplam Maliyet",
+receiptPaid:"Ödendi",
+receiptDebt:"Borç",
+receiptAddress:"Adres",
+receiptTel:"Tel",
+pdf:"PDF",
+excel:"Excel",
+trash:"Çöp Kutusu",
+restore:"Geri Yükle",
+logoutMenu:"Çıkış",
+all:"Hepsi",
+debt:"Borç",
+editBtn:"Düzenle",
+paidBtn:"Ödendi",
+receiptBtn:"Makbuz",
+deleteBtn:"Sil",
+payAmount:"Ödenen tutarı girin",
+deleteQuestion:"Kayıt silinsin mi?",
+okText:"Tamam",
+cancelText:"İptal",
+trashSuccess:"Kayıt çöp kutusuna gönderildi",
+trashEmpty:"Çöp kutusu boş",
+trashList:"Çöp kutusundaki kayıtlar:",
+nothingToRestore:"Geri yüklenecek kayıt yok",
+restorePrompt:"Hangi kaydı geri yüklemek istiyorsunuz?",
+wrongChoice:"Geçersiz seçim",
+restoreSuccess:"Kayıt geri yüklendi",
+serviceName:"Servis adı",
+serviceAddress:"Adres",
+servicePhone:"Telefon",
+guideTitle:"📘 İlk Kullanıcı Kılavuzu",
+
+guide1:"1. Programı ilk kez açtığınızda Kayıt düğmesine basın.",
+
+guide2:"2. Kullanıcı adınızı girin.",
+
+guide3:"3. Şifrenizi oluşturun.",
+
+guide4:"4. Yönetici kodunu oluşturun ve güvenli bir yerde saklayın.",
+
+guide5:"5. Daha sonra Giriş Yap düğmesi ile sisteme giriş yapın.",
+
+close:"Kapat",
+registerExists:"Bu bilgisayarda zaten kayıt bulunmaktadır!",
+enterUser:"Kullanıcı adını girin:",
+enterPass:"Şifreyi girin:",
+enterAdmin:"Yönetici kodunu girin:",
+repeatAdmin:"Yönetici kodunu tekrar girin:",
+adminMismatch:"Yönetici kodları eşleşmiyor!",
+registerSuccess:"Kayıt tamamlandı!",
+info:"Sistemi kullanmak için kullanıcı adı ve şifre ile giriş yapın.",
+wrong:"Bilgiler hatalı!",
+
+enterCurrentPass:"Mevcut şifreyi girin:",
+currentPassWrong:"Mevcut şifre hatalı!",
+enterNewPass:"Yeni şifreyi girin:",
+passChanged:"Şifre başarıyla değiştirildi.",
+
+enterAdminCode:"Yönetici kodunu girin:",
+adminCodeWrong:"Yönetici kodu hatalı!",
+enterRecoveredPass:"Yeni şifreyi girin:",
+passRecovered:"Şifre başarıyla sıfırlandı!",
+repeatRecoveredPass:"Yeni şifreyi tekrar girin:",
+passwordsMismatch:"Şifreler eşleşmiyor!",
+restoreSuccess: "Yedek başarıyla geri yüklendi",
+},
+
+
+en:{
+title:"🚗 Car Service Management System",
+user:"Username",
+pass:"Password",
+login:"Login",
+register:"Register",
+change:"Change Password",
+forgot:"Forgot Password",
+logout:"Logout",
+driver:"Driver Name",
+car:"Car Brand",
+add:"Add",
+driverCol:"Driver",
+carCol:"Car",
+operation:"Operation",
+delete:"Delete",
+wrong:"Wrong information!",
+info:"Login with username and password.",
+waiting: "Waiting",
+finished: "Finished",
+repairing: "Repair in progress",
+servis:"Service Information",
+save:"Save",
+search:"Search...",
+totalOrders:"Operations",
+totalIncome:"Income",
+totalDebt:"Debt",
+
+phone:"Phone",
+number:"Plate",
+service:"Service",
+status:"Status",
+currency:"Currency",
+expense:"Cost",
+paid:"Paid",
+orderNo:"Order No",
+driverCol:"Driver",
+phoneCol:"Phone",
+carBrand:"Car Brand",
+carNumber:"Plate Number",
+serviceType:"Service Type",
+statusCol:"Status",
+totalCost:"Total Cost",
+paidCol:"Paid",
+debtCol:"Debt",
+operationCol:"Operation",
+receiptTitle:"Payment Receipt",
+receiptOrder:"Order No",
+receiptDriver:"Driver",
+receiptPhone:"Phone",
+receiptCar:"Car",
+receiptNumber:"Plate Number",
+receiptTotal:"Total Cost",
+receiptPaid:"Paid",
+receiptDebt:"Debt",
+receiptAddress:"Address",
+receiptTel:"Phone",
+pdf:"PDF",
+excel:"Excel",
+trash:"Trash",
+restore:"Restore",
+logoutMenu:"Logout",
+all:"All",
+debt:"Debt",
+editBtn:"Edit",
+paidBtn:"Paid",
+receiptBtn:"Receipt",
+deleteBtn:"Delete",
+payAmount:"Enter the paid amount",
+deleteQuestion:"Delete the record?",
+okText:"OK",
+cancelText:"Cancel",
+trashSuccess:"The record was moved to the trash",
+trashEmpty:"Trash is empty",
+trashList:"Records in trash:",
+nothingToRestore:"No record to restore",
+restorePrompt:"Which record do you want to restore?",
+wrongChoice:"Invalid selection",
+restoreSuccess:"Record restored",
+serviceName:"Service Name",
+serviceAddress:"Address",
+servicePhone:"Phone",
+guideTitle:"📘 First User Guide",
+
+guide1:"1. When opening the program for the first time, click Register.",
+
+guide2:"2. Enter your username.",
+
+guide3:"3. Create your password.",
+
+guide4:"4. Create an administrator code and keep it in a safe place.",
+
+guide5:"5. Then log in using the Login button.",
+
+close:"Close",
+registerExists:"A registration already exists on this computer!",
+enterUser:"Enter username:",
+enterPass:"Enter password:",
+enterAdmin:"Enter administrator code:",
+repeatAdmin:"Re-enter administrator code:",
+adminMismatch:"Administrator codes do not match!",
+registerSuccess:"Registration completed successfully!",
+info:"Log in with your username and password to use the system.",
+wrong:"Incorrect username or password!",
+
+enterCurrentPass:"Enter current password:",
+currentPassWrong:"Current password is incorrect!",
+enterNewPass:"Enter new password:",
+passChanged:"Password changed successfully.",
+
+enterAdminCode:"Enter administrator code:",
+adminCodeWrong:"Administrator code is incorrect!",
+enterRecoveredPass:"Enter new password:",
+passRecovered:"Password recovered successfully!",
+repeatRecoveredPass:"Re-enter new password:",
+passwordsMismatch:"Passwords do not match!",
+restoreSuccess: "Backup restored successfully",
+},
+
+
+ru:{
+title:"🚗 Система управления автосервисом",
+user:"Пользователь",
+pass:"Пароль",
+login:"Войти",
+register:"Регистрация",
+change:"Изменить пароль",
+forgot:"Забыли пароль",
+logout:"Выход",
+driver:"Имя водителя",
+car:"Марка автомобиля",
+add:"Добавить",
+driverCol:"Водитель",
+carCol:"Автомобиль",
+operation:"Операция",
+delete:"Удалить",
+wrong:"Неверные данные!",
+info:"Войдите в систему.",
+waiting: "Ожидает",
+finished: "Завершено",
+repairing: "Идёт ремонт",
+servis:"Информация о сервисе",
+save:"Сохранить",
+search:"Поиск...",
+totalOrders:"Операции",
+totalIncome:"Доход",
+totalDebt:"Долг",
+
+phone:"Телефон",
+number:"Номер",
+service:"Услуга",
+status:"Статус",
+currency:"Валюта",
+expense:"Расход",
+paid:"Оплачено",
+orderNo:"Заказ №",
+driverCol:"Водитель",
+phoneCol:"Телефон",
+carBrand:"Марка автомобиля",
+carNumber:"Номер авто",
+serviceType:"Вид услуги",
+statusCol:"Статус",
+totalCost:"Общая стоимость",
+paidCol:"Оплачено",
+debtCol:"Долг",
+operationCol:"Операция",
+receiptTitle:"Платежная квитанция",
+receiptOrder:"Заказ №",
+receiptDriver:"Водитель",
+receiptPhone:"Телефон",
+receiptCar:"Автомобиль",
+receiptNumber:"Номер",
+receiptTotal:"Общая стоимость",
+receiptPaid:"Оплачено",
+receiptDebt:"Долг",
+receiptAddress:"Адрес",
+receiptTel:"Телефон",
+pdf:"PDF",
+excel:"Excel",
+trash:"Корзина",
+restore:"Восстановить",
+logoutMenu:"Выход",
+all:"Все",
+debt:"Долг",
+editBtn:"Редактировать",
+paidBtn:"Оплачено",
+receiptBtn:"Чек",
+deleteBtn:"Удалить",
+payAmount:"Введите сумму оплаты",
+deleteQuestion:"Удалить запись?",
+okText:"OK",
+cancelText:"Отмена",
+trashSuccess:"Запись отправлена в корзину",
+trashEmpty:"Корзина пуста",
+trashList:"Данные в корзине:",
+nothingToRestore:"Нет данных для восстановления",
+restorePrompt:"Какую запись восстановить?",
+wrongChoice:"Неверный выбор",
+restoreSuccess:"Запись восстановлена",
+serviceName:"Название сервиса",
+serviceAddress:"Адрес",
+servicePhone:"Телефон",
+guideTitle:"📘 Руководство пользователя",
+
+guide1:"1. При первом запуске программы нажмите «Регистрация».",
+
+guide2:"2. Введите имя пользователя.",
+
+guide3:"3. Создайте пароль.",
+
+guide4:"4. Создайте код администратора и сохраните его в безопасном месте.",
+
+guide5:"5. Затем войдите в систему с помощью кнопки «Войти».",
+
+close:"Закрыть",
+registerExists:"На этом компьютере уже существует регистрация!",
+enterUser:"Введите имя пользователя:",
+enterPass:"Введите пароль:",
+enterAdmin:"Введите код администратора:",
+repeatAdmin:"Повторно введите код администратора:",
+adminMismatch:"Коды администратора не совпадают!",
+registerSuccess:"Регистрация успешно завершена!",
+info:"Для использования системы войдите под своим именем пользователя и паролем.",
+wrong:"Неверное имя пользователя или пароль!",
+
+enterCurrentPass:"Введите текущий пароль:",
+currentPassWrong:"Текущий пароль неверный!",
+enterNewPass:"Введите новый пароль:",
+passChanged:"Пароль успешно изменён.",
+
+enterAdminCode:"Введите код администратора:",
+adminCodeWrong:"Неверный код администратора!",
+enterRecoveredPass:"Введите новый пароль:",
+passRecovered:"Пароль успешно восстановлен!",
+repeatRecoveredPass:"Повторно введите новый пароль:",
+passwordsMismatch:"Пароли не совпадают!",
+restoreSuccess: "Резервная копия успешно восстановлена",
+},
+
+
+de:{
+title:"🚗 Autowerkstatt Verwaltungssystem",
+user:"Benutzer",
+pass:"Passwort",
+login:"Anmelden",
+register:"Registrieren",
+change:"Passwort ändern",
+forgot:"Passwort vergessen",
+logout:"Abmelden",
+driver:"Fahrername",
+car:"Automarke",
+add:"Hinzufügen",
+driverCol:"Fahrer",
+carCol:"Auto",
+operation:"Aktion",
+delete:"Löschen",
+wrong:"Falsche Daten!",
+info:"Bitte anmelden.",
+waiting: "Wartet",
+finished: "Abgeschlossen",
+repairing: "Reparatur läuft",
+servis:"Werkstattinformationen",
+save:"Speichern",
+search:"Suchen...",
+totalOrders:"Anzahl der Vorgänge",
+totalIncome:"Einnahmen",
+totalDebt:"Schulden",
+phone:"Telefon",
+number:"Kennzeichen",
+service:"Service",
+status:"Status",
+currency:"Währung",
+expense:"Kosten",
+paid:"Bezahlt",
+orderNo:"Auftrag Nr.",
+driverCol:"Fahrer",
+phoneCol:"Telefon",
+carBrand:"Automarke",
+carNumber:"Kennzeichen",
+serviceType:"Serviceart",
+statusCol:"Status",
+totalCost:"Gesamtkosten",
+paidCol:"Bezahlt",
+debtCol:"Schulden",
+operationCol:"Vorgang",
+receiptTitle:"Zahlungsbeleg",
+receiptOrder:"Auftrag Nr.",
+receiptDriver:"Fahrer",
+receiptPhone:"Telefon",
+receiptCar:"Auto",
+receiptNumber:"Kennzeichen",
+receiptTotal:"Gesamtkosten",
+receiptPaid:"Bezahlt",
+receiptDebt:"Schulden",
+receiptAddress:"Adresse",
+receiptTel:"Telefon",
+pdf:"PDF",
+excel:"Excel",
+trash:"Papierkorb",
+restore:"Wiederherstellen",
+logoutMenu:"Abmelden",
+all:"Alle",
+debt:"Schuld",
+editBtn:"Bearbeiten",
+paidBtn:"Bezahlt",
+receiptBtn:"Beleg",
+deleteBtn:"Löschen",
+payAmount:"Bezahlten Betrag eingeben",
+deleteQuestion:"Datensatz löschen?",
+okText:"OK",
+cancelText:"Abbrechen",
+trashSuccess:"Datensatz wurde in den Papierkorb verschoben",
+trashEmpty:"Papierkorb ist leer",
+  trashList:"Einträge im Papierkorb:",
+  nothingToRestore:"Keine Daten zum Wiederherstellen",
+  restorePrompt:"Welchen Eintrag möchten Sie wiederherstellen?",
+  wrongChoice:"Ungültige Auswahl",
+  restoreSuccess:"Eintrag wiederhergestellt",
+  serviceName:"Servicename",
+serviceAddress:"Adresse",
+servicePhone:"Telefon",
+guideTitle:"📘 Erste Benutzeranleitung",
+
+guide1:"1. Klicken Sie beim ersten Start des Programms auf Registrieren.",
+
+guide2:"2. Geben Sie Ihren Benutzernamen ein.",
+
+guide3:"3. Erstellen Sie Ihr Passwort.",
+
+guide4:"4. Erstellen Sie einen Administratorcode und bewahren Sie ihn sicher auf.",
+
+guide5:"5. Melden Sie sich anschließend mit der Schaltfläche Anmelden an.",
+
+close:"Schließen",
+registerExists:"Auf diesem Computer ist bereits eine Registrierung vorhanden!",
+enterUser:"Benutzernamen eingeben:",
+enterPass:"Passwort eingeben:",
+enterAdmin:"Administratorcode eingeben:",
+repeatAdmin:"Administratorcode erneut eingeben:",
+adminMismatch:"Die Administratorcodes stimmen nicht überein!",
+registerSuccess:"Registrierung erfolgreich abgeschlossen!",
+info:"Melden Sie sich mit Ihrem Benutzernamen und Passwort an.",
+wrong:"Benutzername oder Passwort ist falsch!",
+
+enterCurrentPass:"Aktuelles Passwort eingeben:",
+currentPassWrong:"Aktuelles Passwort ist falsch!",
+enterNewPass:"Neues Passwort eingeben:",
+passChanged:"Passwort erfolgreich geändert.",
+
+enterAdminCode:"Administratorcode eingeben:",
+adminCodeWrong:"Administratorcode ist falsch!",
+enterRecoveredPass:"Neues Passwort eingeben:",
+passRecovered:"Passwort erfolgreich wiederhergestellt!",
+repeatRecoveredPass:"Neues Passwort erneut eingeben:",
+passwordsMismatch:"Die Passwörter stimmen nicht überein!",
+restoreSuccess: "Backup wurde erfolgreich wiederhergestellt",
+},
+
+
+fr:{
+title:"🚗 Système de gestion de service automobile",
+user:"Utilisateur",
+pass:"Mot de passe",
+login:"Connexion",
+register:"Inscription",
+change:"Changer mot de passe",
+forgot:"Mot de passe oublié",
+logout:"Déconnexion",
+driver:"Nom du conducteur",
+car:"Marque voiture",
+add:"Ajouter",
+driverCol:"Conducteur",
+carCol:"Voiture",
+operation:"Action",
+delete:"Supprimer",
+wrong:"Informations incorrectes!",
+info:"Connectez-vous.",
+waiting: "En attente",
+finished: "Terminé",
+repairing: "Réparation en cours",
+servis:"Informations du service",
+save:"Enregistrer",
+search:"Rechercher...",
+totalOrders:"Nombre d'opérations",
+totalIncome:"Revenu",
+totalDebt:"Dette",
+phone:"Téléphone",
+number:"Plaque",
+service:"Service",
+status:"Statut",
+currency:"Devise",
+expense:"Coût",
+paid:"Payé",
+orderNo:"Commande №",
+driverCol:"Conducteur",
+phoneCol:"Téléphone",
+carBrand:"Marque du véhicule",
+carNumber:"Plaque",
+serviceType:"Type de service",
+statusCol:"Statut",
+totalCost:"Coût total",
+paidCol:"Payé",
+debtCol:"Dette",
+operationCol:"Action",
+receiptTitle:"Reçu de paiement",
+receiptOrder:"Commande №",
+receiptDriver:"Conducteur",
+receiptPhone:"Téléphone",
+receiptCar:"Véhicule",
+receiptNumber:"Plaque",
+receiptTotal:"Coût total",
+receiptPaid:"Payé",
+receiptDebt:"Dette",
+receiptAddress:"Adresse",
+receiptTel:"Téléphone",
+pdf:"PDF",
+excel:"Excel",
+trash:"Corbeille",
+restore:"Restaurer",
+logoutMenu:"Déconnexion",
+all:"Tous",
+debt:"Dette",
+editBtn:"Modifier",
+paidBtn:"Payé",
+receiptBtn:"Reçu",
+deleteBtn:"Supprimer",
+payAmount:"Entrez le montant payé",
+deleteQuestion:"Supprimer l'enregistrement ?",
+okText:"OK",
+cancelText:"Annuler",
+trashSuccess:"L'enregistrement a été envoyé à la corbeille",
+  trashEmpty:"La corbeille est vide",
+  trashList:"Éléments dans la corbeille :",
+  nothingToRestore:"Aucune donnée à restaurer",
+  restorePrompt:"Quel élément souhaitez-vous restaurer ?",
+  wrongChoice:"Choix invalide",
+  restoreSuccess:"Élément restauré",
+  serviceName:"Nom du service",
+serviceAddress:"Adresse",
+servicePhone:"Téléphone",
+guideTitle:"📘 Guide du premier utilisateur",
+
+guide1:"1. Lors de la première ouverture du programme, cliquez sur S'inscrire.",
+
+guide2:"2. Saisissez votre nom d'utilisateur.",
+
+guide3:"3. Créez votre mot de passe.",
+
+guide4:"4. Créez un code administrateur et conservez-le en lieu sûr.",
+
+guide5:"5. Connectez-vous ensuite avec le bouton Se connecter.",
+
+close:"Fermer",
+registerExists:"Une inscription existe déjà sur cet ordinateur !",
+enterUser:"Entrez le nom d'utilisateur :",
+enterPass:"Entrez le mot de passe :",
+enterAdmin:"Entrez le code administrateur :",
+repeatAdmin:"Saisissez à nouveau le code administrateur :",
+adminMismatch:"Les codes administrateur ne correspondent pas !",
+registerSuccess:"Inscription terminée avec succès !",
+info:"Connectez-vous avec votre nom d'utilisateur et votre mot de passe.",
+wrong:"Nom d'utilisateur ou mot de passe incorrect !",
+
+enterCurrentPass:"Entrez le mot de passe actuel :",
+currentPassWrong:"Le mot de passe actuel est incorrect !",
+enterNewPass:"Entrez le nouveau mot de passe :",
+passChanged:"Mot de passe modifié avec succès.",
+
+enterAdminCode:"Entrez le code administrateur :",
+adminCodeWrong:"Code administrateur incorrect !",
+enterRecoveredPass:"Entrez le nouveau mot de passe :",
+passRecovered:"Mot de passe récupéré avec succès !",
+repeatRecoveredPass:"Saisissez à nouveau le nouveau mot de passe :",
+passwordsMismatch:"Les mots de passe ne correspondent pas !",
+restoreSuccess: "La sauvegarde a été restaurée avec succès",
+},
+
+
+es:{
+title:"🚗 Sistema de Gestión de Servicio de Autos",
+user:"Usuario",
+pass:"Contraseña",
+login:"Entrar",
+register:"Registro",
+change:"Cambiar contraseña",
+forgot:"Olvidé mi contraseña",
+logout:"Salir",
+driver:"Nombre conductor",
+car:"Marca vehículo",
+add:"Agregar",
+driverCol:"Conductor",
+carCol:"Vehículo",
+operation:"Operación",
+delete:"Eliminar",
+wrong:"Datos incorrectos!",
+info:"Inicie sesión.",
+waiting: "En espera",
+finished: "Finalizado",
+repairing: "Reparación en curso",
+servis:"Información del servicio",
+save:"Guardar",
+search:"Buscar...",
+totalOrders:"Número de operaciones",
+totalIncome:"Ingresos",
+totalDebt:"Deuda",
+phone:"Teléfono",
+number:"Matrícula",
+service:"Servicio",
+status:"Estado",
+currency:"Moneda",
+expense:"Costo",
+paid:"Pagado",
+orderNo:"Pedido Nº",
+driverCol:"Conductor",
+phoneCol:"Teléfono",
+carBrand:"Marca del vehículo",
+carNumber:"Matrícula",
+serviceType:"Tipo de servicio",
+statusCol:"Estado",
+totalCost:"Costo total",
+paidCol:"Pagado",
+debtCol:"Deuda",
+operationCol:"Operación",
+receiptTitle:"Recibo de Pago",
+receiptOrder:"Pedido Nº",
+receiptDriver:"Conductor",
+receiptPhone:"Teléfono",
+receiptCar:"Vehículo",
+receiptNumber:"Matrícula",
+receiptTotal:"Costo Total",
+receiptPaid:"Pagado",
+receiptDebt:"Deuda",
+receiptAddress:"Dirección",
+receiptTel:"Teléfono",
+pdf:"PDF",
+excel:"Excel",
+trash:"Papelera",
+restore:"Restaurar",
+logoutMenu:"Cerrar sesión",
+all:"Todos",
+debt:"Deuda",
+editBtn:"Editar",
+paidBtn:"Pagado",
+receiptBtn:"Recibo",
+deleteBtn:"Eliminar",
+payAmount:"Ingrese el importe pagado",
+deleteQuestion:"¿Eliminar el registro?",
+okText:"OK",
+cancelText:"Cancelar",
+trashSuccess:"El registro fue enviado a la papelera",
+  trashEmpty:"La papelera está vacía",
+  trashList:"Registros en la papelera:",
+  nothingToRestore:"No hay registros para restaurar",
+  restorePrompt:"¿Qué registro desea restaurar?",
+  wrongChoice:"Selección incorrecta",
+  restoreSuccess:"Registro restaurado",
+  serviceName:"Nombre del servicio",
+serviceAddress:"Dirección",
+servicePhone:"Teléfono",
+guideTitle:"📘 Guía del primer usuario",
+
+guide1:"1. Cuando abra el programa por primera vez, haga clic en Registrarse.",
+
+guide2:"2. Introduzca su nombre de usuario.",
+
+guide3:"3. Cree su contraseña.",
+
+guide4:"4. Cree un código de administrador y guárdelo en un lugar seguro.",
+
+guide5:"5. Después, inicie sesión con el botón Iniciar sesión.",
+
+close:"Cerrar",
+registerExists:"¡Ya existe un registro en este ordenador!",
+enterUser:"Introduzca el nombre de usuario:",
+enterPass:"Introduzca la contraseña:",
+enterAdmin:"Introduzca el código de administrador:",
+repeatAdmin:"Vuelva a introducir el código de administrador:",
+adminMismatch:"¡Los códigos de administrador no coinciden!",
+registerSuccess:"¡Registro completado con éxito!",
+info:"Inicie sesión con su nombre de usuario y contraseña.",
+wrong:"¡Nombre de usuario o contraseña incorrectos!",
+
+enterCurrentPass:"Introduzca la contraseña actual:",
+currentPassWrong:"¡La contraseña actual es incorrecta!",
+enterNewPass:"Introduzca la nueva contraseña:",
+passChanged:"Contraseña cambiada correctamente.",
+
+enterAdminCode:"Introduzca el código de administrador:",
+adminCodeWrong:"¡El código de administrador es incorrecto!",
+enterRecoveredPass:"Introduzca la nueva contraseña:",
+passRecovered:"Contraseña recuperada correctamente.",
+repeatRecoveredPass:"Vuelva a introducir la nueva contraseña:",
+passwordsMismatch:"¡Las contraseñas no coinciden!",
+restoreSuccess: "La copia de seguridad se restauró correctamente",
+},
+
+
+it:{
+title:"🚗 Sistema Gestione Officina Auto",
+user:"Utente",
+pass:"Password",
+login:"Accedi",
+register:"Registrati",
+change:"Cambia password",
+forgot:"Password dimenticata",
+logout:"Esci",
+driver:"Nome conducente",
+car:"Marca auto",
+add:"Aggiungi",
+driverCol:"Conducente",
+carCol:"Auto",
+operation:"Operazione",
+delete:"Elimina",
+wrong:"Dati errati!",
+info:"Accedi al sistema.",
+waiting: "In attesa",
+finished: "Completato",
+repairing: "Riparazione in corso",
+servis:"Informazioni officina",
+save:"Salva",
+search:"Cerca...",
+totalOrders:"Numero operazioni",
+totalIncome:"Entrate",
+totalDebt:"Debito",
+phone:"Telefono",
+number:"Targa",
+service:"Servizio",
+status:"Stato",
+currency:"Valuta",
+expense:"Costo",
+paid:"Pagato",
+orderNo:"Ordine Nº",
+driverCol:"Conducente",
+phoneCol:"Telefono",
+carBrand:"Marca auto",
+carNumber:"Targa",
+serviceType:"Tipo di servizio",
+statusCol:"Stato",
+totalCost:"Costo totale",
+paidCol:"Pagato",
+debtCol:"Debito",
+operationCol:"Operazione",
+receiptTitle:"Ricevuta di Pagamento",
+receiptOrder:"Ordine Nº",
+receiptDriver:"Conducente",
+receiptPhone:"Telefono",
+receiptCar:"Auto",
+receiptNumber:"Targa",
+receiptTotal:"Costo Totale",
+receiptPaid:"Pagato",
+receiptDebt:"Debito",
+receiptAddress:"Indirizzo",
+receiptTel:"Telefono",
+pdf:"PDF",
+excel:"Excel",
+trash:"Cestino",
+restore:"Ripristina",
+logoutMenu:"Esci",
+all:"Tutti",
+debt:"Debito",
+editBtn:"Modifica",
+paidBtn:"Pagato",
+receiptBtn:"Ricevuta",
+deleteBtn:"Elimina",
+payAmount:"Inserisci l'importo pagato",
+deleteQuestion:"Eliminare il record?",
+okText:"OK",
+cancelText:"Annulla",
+trashSuccess:"Il record è stato inviato al cestino",
+  trashEmpty:"Il cestino è vuoto",
+  trashList:"Record nel cestino:",
+  nothingToRestore:"Nessun record da ripristinare",
+  restorePrompt:"Quale record desideri ripristinare?",
+  wrongChoice:"Scelta non valida",
+  restoreSuccess:"Record ripristinato",
+  serviceName:"Nome del servizio",
+serviceAddress:"Indirizzo",
+servicePhone:"Telefono",
+guideTitle:"📘 Guida al primo utilizzo",
+
+guide1:"1. Al primo avvio del programma, fare clic su Registrati.",
+
+guide2:"2. Inserire il nome utente.",
+
+guide3:"3. Creare la password.",
+
+guide4:"4. Creare un codice amministratore e conservarlo in un luogo sicuro.",
+
+guide5:"5. Successivamente accedere con il pulsante Accedi.",
+
+close:"Chiudi",
+registerExists:"Esiste già una registrazione su questo computer!",
+enterUser:"Inserisci il nome utente:",
+enterPass:"Inserisci la password:",
+enterAdmin:"Inserisci il codice amministratore:",
+repeatAdmin:"Inserisci nuovamente il codice amministratore:",
+adminMismatch:"I codici amministratore non corrispondono!",
+registerSuccess:"Registrazione completata con successo!",
+info:"Accedi con nome utente e password.",
+wrong:"Nome utente o password non validi!",
+
+enterCurrentPass:"Inserisci la password attuale:",
+currentPassWrong:"La password attuale non è corretta!",
+enterNewPass:"Inserisci la nuova password:",
+passChanged:"Password modificata con successo.",
+
+enterAdminCode:"Inserisci il codice amministratore:",
+adminCodeWrong:"Il codice amministratore non è corretto!",
+enterRecoveredPass:"Inserisci la nuova password:",
+passRecovered:"Password ripristinata con successo!",
+repeatRecoveredPass:"Inserisci nuovamente la nuova password:",
+passwordsMismatch:"Le password non corrispondono!",
+restoreSuccess: "Backup ripristinato con successo",
+},
+
+
+ar:{
+title:"🚗 نظام إدارة خدمة السيارات",
+user:"المستخدم",
+pass:"كلمة المرور",
+login:"دخول",
+register:"تسجيل",
+change:"تغيير كلمة المرور",
+forgot:"نسيت كلمة المرور",
+logout:"خروج",
+driver:"اسم السائق",
+car:"ماركة السيارة",
+add:"إضافة",
+driverCol:"السائق",
+carCol:"السيارة",
+operation:"عملية",
+delete:"حذف",
+wrong:"بيانات خاطئة!",
+info:"تسجيل الدخول.",
+waiting: "قيد الانتظار",
+finished: "مكتمل",
+repairing: "جاري الإصلاح",
+servis:"معلومات الخدمة",
+save:"حفظ",
+search:"بحث...",
+totalOrders:"عدد العمليات",
+totalIncome:"الدخل",
+totalDebt:"الدين",
+phone:"الهاتف",
+number:"رقم اللوحة",
+service:"الخدمة",
+status:"الحالة",
+currency:"العملة",
+expense:"التكلفة",
+paid:"تم الدفع",
+orderNo:"رقم الطلب",
+driverCol:"السائق",
+phoneCol:"الهاتف",
+carBrand:"ماركة السيارة",
+carNumber:"رقم السيارة",
+serviceType:"نوع الخدمة",
+statusCol:"الحالة",
+totalCost:"التكلفة الإجمالية",
+paidCol:"تم الدفع",
+debtCol:"الدين",
+operationCol:"العملية",
+receiptTitle:"إيصال الدفع",
+receiptOrder:"رقم الطلب",
+receiptDriver:"السائق",
+receiptPhone:"الهاتف",
+receiptCar:"السيارة",
+receiptNumber:"رقم اللوحة",
+receiptTotal:"التكلفة الإجمالية",
+receiptPaid:"تم الدفع",
+receiptDebt:"الدين",
+receiptAddress:"العنوان",
+receiptTel:"الهاتف",
+pdf:"PDF",
+excel:"Excel",
+trash:"سلة المحذوفات",
+restore:"استعادة",
+logoutMenu:"تسجيل الخروج",
+all:"الكل",
+debt:"الدين",
+editBtn:"تعديل",
+paidBtn:"تم الدفع",
+receiptBtn:"إيصال",
+deleteBtn:"حذف",
+payAmount:"أدخل المبلغ المدفوع",
+deleteQuestion:"هل تريد حذف السجل؟",
+okText:"موافق",
+cancelText:"إلغاء",
+trashSuccess:"تم إرسال السجل إلى سلة المهملات",
+  trashEmpty:"سلة المهملات فارغة",
+  trashList:"السجلات الموجودة في سلة المهملات:",
+  nothingToRestore:"لا توجد بيانات للاستعادة",
+  restorePrompt:"أي سجل تريد استعادته؟",
+  wrongChoice:"اختيار غير صحيح",
+  restoreSuccess:"تمت استعادة السجل",
+  serviceName:"اسم الخدمة",
+serviceAddress:"العنوان",
+servicePhone:"الهاتف",
+guideTitle:"📘 دليل المستخدم الأول",
+
+guide1:"1. عند تشغيل البرنامج لأول مرة، اضغط على زر التسجيل.",
+
+guide2:"2. أدخل اسم المستخدم.",
+
+guide3:"3. أنشئ كلمة المرور الخاصة بك.",
+
+guide4:"4. أنشئ رمز المسؤول واحتفظ به في مكان آمن.",
+
+guide5:"5. بعد ذلك قم بتسجيل الدخول باستخدام زر تسجيل الدخول.",
+
+close:"إغلاق",
+registerExists:"يوجد تسجيل بالفعل على هذا الكمبيوتر!",
+enterUser:"أدخل اسم المستخدم:",
+enterPass:"أدخل كلمة المرور:",
+enterAdmin:"أدخل رمز المسؤول:",
+repeatAdmin:"أعد إدخال رمز المسؤول:",
+adminMismatch:"رمزا المسؤول غير متطابقين!",
+registerSuccess:"تم إكمال التسجيل بنجاح!",
+info:"سجل الدخول باستخدام اسم المستخدم وكلمة المرور.",
+wrong:"اسم المستخدم أو كلمة المرور غير صحيحة!",
+
+enterCurrentPass:"أدخل كلمة المرور الحالية:",
+currentPassWrong:"كلمة المرور الحالية غير صحيحة!",
+enterNewPass:"أدخل كلمة المرور الجديدة:",
+passChanged:"تم تغيير كلمة المرور بنجاح.",
+
+enterAdminCode:"أدخل رمز المسؤول:",
+adminCodeWrong:"رمز المسؤول غير صحيح!",
+enterRecoveredPass:"أدخل كلمة المرور الجديدة:",
+passRecovered:"تم استعادة كلمة المرور بنجاح!",
+repeatRecoveredPass:"أعد إدخال كلمة المرور الجديدة:",
+passwordsMismatch:"كلمتا المرور غير متطابقتين!",
+restoreSuccess: "تمت استعادة النسخة الاحتياطية بنجاح",
+},
+
+
+zh:{
+title:"🚗 汽车服务管理系统",
+user:"用户名",
+pass:"密码",
+login:"登录",
+register:"注册",
+change:"修改密码",
+forgot:"忘记密码",
+logout:"退出",
+driver:"司机姓名",
+car:"汽车品牌",
+add:"添加",
+driverCol:"司机",
+carCol:"汽车",
+operation:"操作",
+delete:"删除",
+wrong:"信息错误!",
+info:"登录系统.",
+waiting: "等待中",
+finished: "已完成",
+repairing: "维修中",
+servis:"服务信息",
+save:"保存",
+search:"搜索...",
+totalOrders:"操作数量",
+totalIncome:"收入",
+totalDebt:"债务",
+phone:"电话",
+number:"车牌号",
+service:"服务",
+status:"状态",
+currency:"货币",
+expense:"费用",
+paid:"已支付",
+orderNo:"订单号",
+driverCol:"司机",
+phoneCol:"电话",
+carBrand:"汽车品牌",
+carNumber:"车牌号",
+serviceType:"服务类型",
+statusCol:"状态",
+totalCost:"总费用",
+paidCol:"已支付",
+debtCol:"欠款",
+operationCol:"操作",
+receiptTitle:"付款收据",
+receiptOrder:"订单号",
+receiptDriver:"司机",
+receiptPhone:"电话",
+receiptCar:"汽车",
+receiptNumber:"车牌号",
+receiptTotal:"总费用",
+receiptPaid:"已支付",
+receiptDebt:"欠款",
+receiptAddress:"地址",
+receiptTel:"电话",
+pdf:"PDF",
+excel:"Excel",
+trash:"回收站",
+restore:"恢复",
+logoutMenu:"退出登录",
+all:"全部",
+debt:"欠款",
+editBtn:"编辑",
+paidBtn:"已付款",
+receiptBtn:"收据",
+deleteBtn:"删除",
+payAmount:"请输入已支付金额",
+deleteQuestion:"是否删除记录？",
+okText:"确定",
+cancelText:"取消",
+trashSuccess:"记录已移至回收站",
+  trashEmpty:"回收站为空",
+  trashList:"回收站中的记录：",
+  nothingToRestore:"没有可恢复的数据",
+  restorePrompt:"您要恢复哪条记录？",
+  wrongChoice:"选择无效",
+  restoreSuccess:"记录已恢复",
+  serviceName:"服务名称",
+serviceAddress:"地址",
+servicePhone:"电话",
+guideTitle:"📘 首次使用指南",
+
+guide1:"1. 首次打开程序时，请点击“注册”。",
+
+guide2:"2. 输入您的用户名。",
+
+guide3:"3. 创建您的密码。",
+
+guide4:"4. 创建管理员代码，并妥善保管。",
+
+guide5:"5. 然后点击“登录”进入系统。",
+
+close:"关闭",
+registerExists:"此计算机上已存在注册！",
+enterUser:"请输入用户名：",
+enterPass:"请输入密码：",
+enterAdmin:"请输入管理员代码：",
+repeatAdmin:"请再次输入管理员代码：",
+adminMismatch:"管理员代码不一致！",
+registerSuccess:"注册成功完成！",
+info:"请使用用户名和密码登录系统。",
+wrong:"用户名或密码错误！",
+
+enterCurrentPass:"请输入当前密码：",
+currentPassWrong:"当前密码错误！",
+enterNewPass:"请输入新密码：",
+passChanged:"密码修改成功。",
+
+enterAdminCode:"请输入管理员代码：",
+adminCodeWrong:"管理员代码错误！",
+enterRecoveredPass:"请输入新密码：",
+passRecovered:"密码恢复成功！",
+repeatRecoveredPass:"请再次输入新密码：",
+passwordsMismatch:"两次输入的密码不一致！",
+restoreSuccess: "备份已成功恢复",
+}
+
+};
+
+function toggleLangMenu(){
+
+let menu = document.getElementById("langList");
+
+if(menu.style.display=="block"){
+
+menu.style.display="none";
+
+}else{
+
+menu.style.display="block";
+
+}
+
+}
+
+function secDil(dil){
+
+document.getElementById("langList").style.display="none";
+
+localStorage.setItem("dil",dil);
+
+dilDeyis(dil);
+
+}
+
+function dilDeyis(dil){
+
+if(!dil){
+
+dil = localStorage.getItem("dil");
+
+}
+
+if(!dil) return;
+
+localStorage.setItem("dil",dil);
+
+let t = langs[dil];
+
+
+document.querySelector(".title").innerText=t.title;
+
+username.placeholder=t.user;
+password.placeholder=t.pass;
+
+loginBtn.innerText=t.login;
+registerBtn.innerText=t.register;
+changePassBtn.innerText=t.change;
+forgotPassBtn.innerText=t.forgot;
+
+
+document.querySelector("#mainPanel h1").innerText=t.title;
+
+ad.placeholder=t.driver;
+marka.placeholder=t.car;
+document.getElementById("axtar").placeholder = t.search;
+
+document.getElementById("telefon").placeholder = t.phone;
+document.getElementById("marka").placeholder = t.carBrand;
+document.getElementById("nomre").placeholder = t.carNumber;
+document.getElementById("xidmet").placeholder = t.service;
+
+document.getElementById("xerci").placeholder = t.totalCost;
+document.getElementById("odenildi").placeholder = t.paid;
+document.getElementById("borc").placeholder = t.debt;
+
+document.getElementById("saveBtn").innerText = t.save;
+let sf = document.querySelectorAll("#statusFilter option");
+
+sf[0].innerText = t.all;
+sf[1].innerText = "⏳ " + t.waiting;
+sf[2].innerText = "🔧 " + t.repairing;
+sf[3].innerText = "✅ " + t.finished;
+
+document.querySelector("#status option[value='']").innerText = t.status;
+document.querySelector("#status option[value='Gözləyir']").innerText = "⏳ " + t.waiting;
+document.querySelector("#status option[value='Təmir gedir']").innerText = "🔧 " + t.repairing;
+document.querySelector("#status option[value='Bitdi']").innerText = "✅ " + t.finished;
+document.getElementById("pdfBtn").innerText = "📄 " + t.pdf;
+document.getElementById("excelBtn").innerText = "📊 " + t.excel;
+document.getElementById("trashBtn").innerText = "🗑️ " + t.trash;
+document.getElementById("restoreBtn").innerText = "↩️ " + t.restore;
+document.getElementById("logoutBtn").innerText = "🚪 " + t.logoutMenu;
+let th = document.querySelectorAll("thead th");
+
+th[0].innerText = t.orderNo;
+th[1].innerText = t.driverCol;
+th[2].innerText = t.phoneCol;
+th[3].innerText = t.carBrand;
+th[4].innerText = t.carNumber;
+th[5].innerText = t.serviceType;
+th[6].innerText = t.statusCol;
+th[7].innerText = t.totalCost;
+th[8].innerText = t.paidCol;
+th[9].innerText = t.debtCol;
+th[10].innerText = t.operationCol;
+document.querySelector(".infoBox:nth-child(1) h3").innerText = t.totalOrders;
+document.querySelector(".infoBox:nth-child(2) h3").innerText = t.totalIncome;
+document.querySelector(".infoBox:nth-child(3) h3").innerText = t.totalDebt;
+
+let box4 = document.querySelector(".infoBox:nth-child(4) h3");
+if(box4) box4.innerText = t.totalExpense;
+
+document.querySelector(".servisBasliq").innerText = t.servis;
+document.getElementById("servisAdi").placeholder = t.serviceName;
+document.getElementById("servisUnvan").placeholder = t.serviceAddress;
+document.getElementById("servisTelefon").placeholder = t.servicePhone;
+document.getElementById("servisSaveBtn").innerText = t.save;
+
+console.log(t.guideTitle);
+
+document.getElementById("guideTitle").innerText = t.guideTitle;
+document.getElementById("guide1").innerText = t.guide1;
+document.getElementById("guide2").innerText = t.guide2;
+document.getElementById("guide3").innerText = t.guide3;
+document.getElementById("guide4").innerText = t.guide4;
+document.getElementById("guide5").innerText = t.guide5;
+document.getElementById("guideCloseBtn").innerText = t.close;
+document.getElementById("guideLink").innerText = "ℹ️ " + t.guideTitle;
+goster();
+
+}
+window.onload = function(){
+
+if(localStorage.getItem("isLoggedIn")=="true"){
+
+document.getElementById("mainPanel").style.display="block";
+document.getElementById("loginPanel").style.display="none";
+
+}else{
+
+document.getElementById("mainPanel").style.display="none";
+document.getElementById("loginPanel").style.display="block";
+
+}
+
+  let dil = localStorage.getItem("dil") || "";
+
+  if(dil){
+    let t = langs[dil];
+
+document.querySelector(".infoBox:nth-child(1) h3").innerText = t.totalOrders;
+document.querySelector(".infoBox:nth-child(2) h3").innerText = t.totalIncome;
+document.querySelector(".infoBox:nth-child(3) h3").innerText = t.totalDebt;
+let box4 = document.querySelector(".infoBox:nth-child(4) h3");
+if(box4) box4.innerText = t.totalExpense;
+document.querySelector(".servisBasliq").innerText = t.servis;
+document.getElementById("pdfBtn").innerText = "📄 " + t.pdf;
+document.getElementById("excelBtn").innerText = "📊 " + t.excel;
+document.getElementById("trashBtn").innerText = "🗑️ " + t.trash;
+document.getElementById("restoreBtn").innerText = "↩️ " + t.restore;
+document.getElementById("logoutBtn").innerText = "🚪 " + t.logoutMenu;
+document.getElementById("servisSaveBtn").innerText = t.save;
+document.getElementById("servisAdi").value =
+localStorage.getItem("servisAdi") || "";
+
+document.getElementById("servisUnvan").value =
+localStorage.getItem("servisUnvan") || "";
+
+document.getElementById("servisTelefon").value =
+localStorage.getItem("servisTelefon") || "";
+dilDeyis(dil);
+}
+
+  goster();
+}
+function goster(){
+
+let html="";
+
+let dil = localStorage.getItem("dil") || "az";
+let t = langs[dil];
+
+let axtar =
+document.getElementById("axtar").value.toLowerCase();
+
+
+let filtr =
+document.getElementById("statusFilter").value || "Hamısı";
+
+
+melumatlar.forEach((m,i)=>{
+
+
+// borc hesabla
+m.borc = Number(m.xerci) - Number(m.odendi);
+
+
+// borc sıfırdırsa status Bitdi olsun
+if(m.borc <= 0){
+    m.status = "Bitdi";
+}
+
+
+let uygunStatus = true;
+
+if(filtr !== "Hamısı"){
+    uygunStatus = m.status === filtr;
+}
+
+
+let uygunAxtar =
+(
+m.ad+
+m.telefon+
+m.marka+
+m.nomre+
+m.xidmet+
+m.status
+)
+.toLowerCase()
+.includes(axtar);
+
+
+if(!uygunStatus || !uygunAxtar){
+return;
+}
+
+html += `
+<tr>
+
+<td>${String(i+1).padStart(4,"0")}</td>
+<td>${m.ad}</td>
+<td>${m.telefon}</td>
+<td>${m.marka}</td>
+<td>${m.nomre}</td>
+<td>${m.xidmet}</td>
+<td>
+
+${m.status=="Gözləyir"
+? `<span class="status-gozleyir">⏳ ${t.waiting}</span>`
+: m.status=="Bitdi"
+? `<span class="status-bitdi">✅ ${t.finished}</span>`
+: `<span class="status-temir">🔧 ${t.repairing}</span>`
+}
+
+</td>
+<td>${m.xerci} ${m.valyuta}</td>
+<td>${m.odendi} ${m.valyuta}</td>
+<td>${m.borc} ${m.valyuta}</td>
+
+<td>
+<div class="actionBtns">
+
+<button onclick="redakteEt(${i})">${t.editBtn}</button>
+
+<button onclick="odenisEt(${i})">${t.paidBtn}</button>
+
+<button onclick="qebzAc(${i})">${t.receiptBtn}</button>
+
+<button onclick="sil(${i})">${t.deleteBtn}</button>
+
+</div>
+</td>
+
+</tr>
+`;
+
+});
+
+document.getElementById("cedvel").innerHTML = html;
+statistika();
+console.log(html);
+document.getElementById("cedvel").innerHTML = html;
+}
+function statistika(){
+
+let emeliyyat = melumatlar.length;
+
+let gelir = 0;
+
+let borc = 0;
+
+melumatlar.forEach(m=>{
+
+gelir += Number(m.odendi) || 0;
+
+borc += Number(m.borc) || 0;
+
+});
+
+document.getElementById("emeliyyatSayi").innerText =
+emeliyyat;
+
+document.getElementById("umumiGelir").innerText =
+gelir + " ₼";
+
+document.getElementById("umumiBorc").innerText =
+borc + " ₼";
+
+}
+
+function sil(i) {
+    let t = langs[localStorage.getItem("dil") || "az"];
+    if (confirm(t.deleteQuestion)) { // "Məlumat silinsin?"
+        let silinen = melumatlar.splice(i, 1)[0];
+        silinenler.push(silinen);
+        localStorage.setItem("servis", JSON.stringify(melumatlar));
+        localStorage.setItem("silinenler", JSON.stringify(silinenler));
+        goster();
+    }
+}
+function redakteEt(i) {
+    let t = langs[localStorage.getItem("dil") || "az"];
+    // Nümunə: Sürücü adını dəyişmək
+    let yeniAd = prompt("Sürücü adını daxil edin:", melumatlar[i].ad);
+    if (yeniAd) {
+        melumatlar[i].ad = yeniAd;
+        localStorage.setItem("servis", JSON.stringify(melumatlar));
+        goster();
+    }
+}
+function odenisEt(i) {
+    let t = langs[localStorage.getItem("dil") || "az"];
+    let mebleg = prompt(t.payAmount); // "Ödənilən məbləği daxil edin"
+    if (mebleg) {
+        melumatlar[i].odendi += Number(mebleg);
+        localStorage.setItem("servis", JSON.stringify(melumatlar));
+        goster();
+    }
+}
+function qebzAc(i){
+
+let m = melumatlar[i];
+let servisAdi =
+localStorage.getItem("servisAdi") || "";
+
+let servisUnvan =
+localStorage.getItem("servisUnvan") || "";
+
+let servisTelefon =
+localStorage.getItem("servisTelefon") || "";
+let t = langs[localStorage.getItem("dil") || "az"];
+let w = window.open("", "_blank");
+
+let statusText = m.status;
+
+if(statusText === "Gözləyir") statusText = t.waiting;
+if(statusText === "Təmir gedir") statusText = t.repairing;
+if(statusText === "Bitdi") statusText = t.finished;
+w.document.write(`
+<html>
+<head>
+<title>Qəbz</title>
+
+<style>
+body{
+    font-family:Arial;
+    padding:20px;
+}
+
+.infoPanel .infoBox h3{
+    font-size:32px !important;
+    font-weight:700 !important;
+    line-height:1.2 !important;
+}
+
+.infoPanel .infoBox span{
+    font-size:26px !important;
+    font-weight:700 !important;
+}
+
+.infoBox p{
+    font-size:26px;
+    font-weight:bold;
+}
+    .infoBox{
+    font-size:26px;
+}
+.servisPanel{
+    width:300px !important;
+    margin:10px auto !important;
+    padding:10px !important;
+    text-align:center;
+}
+
+
+.servisPanel .servisBasliq{
+    background:white !important;
+    color:red !important;
+    border:3px solid #2196f3 !important;
+    border-radius:30px !important;
+    padding:6px 25px !important;
+    font-size:20px !important;
+    font-weight:bold !important;
+    display:inline-block !important;
+}
+
+
+.servisPanel input{
+    width:90%;
+    margin:5px auto;
+}
+.qebzBox{
+
+    max-width:400px;
+
+    margin:auto;
+
+    border:2px solid #444;
+
+    border-radius:10px;
+
+    padding:15px;
+
+}
+
+
+
+.qebzBox h1{
+
+    text-align:center;
+
+    margin-bottom:20px;
+
+}
+
+
+
+.servisInfo{
+
+    text-align:center;
+
+}
+
+
+
+.servisInfo h2{
+
+    color:red;
+
+    font-size:42px;
+
+    font-weight:bold;
+
+    margin:10px 0;
+
+}
+
+
+
+.servisInfo p{
+
+    font-size:20px;
+
+    margin:8px 0;
+
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+}
+    @media print {
+
+    button{
+        display:none;
+    }
+
+}
+</style>
+
+</head>
+
+<body>
+<div class="qebzBox">
+
+<h1>${t.receiptTitle}</h1>
+
+<div class="servisInfo">
+
+<h2>${servisAdi}</h2>
+
+<p><b>${t.receiptAddress}:</b> ${servisUnvan}</p>
+<p><b>${t.receiptTel}:</b> ${servisTelefon}</p>
+
+</div>
+
+<hr>
+
+<p><b>${t.receiptOrder}:</b> ${i+1}</p>
+<p><b>${t.receiptDriver}:</b> ${m.ad}</p>
+<p><b>${t.receiptPhone}:</b> ${m.telefon}</p>
+<p><b>${t.receiptCar}:</b> ${m.marka}</p>
+<p><b>${t.receiptNumber}:</b> ${m.nomre}</p>
+<p><b>${t.service}:</b> ${m.xidmet}</p>
+<p><b>${t.status}:</b> ${statusText}</p>
+<p><b>${t.currency}:</b> ${m.valyuta}</p>
+
+<hr>
+
+<p><b>${t.receiptTotal}:</b> ${m.xerci} ${m.valyuta}</p>
+<p><b>${t.receiptPaid}:</b> ${m.odendi} ${m.valyuta}</p>
+<p><b>${t.receiptDebt}:</b> ${(m.xerci-m.odendi)} ${m.valyuta}</p>
+
+<hr>
+
+<button onclick="window.close()">Cancel</button>
+<button onclick="window.print()">Print</button>
+
+</div>
+</body>
+</html>
+`);
+
+}
+    function del(i) {
+        melumatlar.splice(i, 1);
+        localStorage.setItem("servis", JSON.stringify(melumatlar));
+        goster();
+    }
+
+    goster();
+    document.getElementById("xerci").oninput = hesabla;
+document.getElementById("odendi").oninput = hesabla;
+
+function hesabla(){
+
+let xerci =
+Number(document.getElementById("xerci").value) || 0;
+
+let odendi =
+Number(document.getElementById("odendi").value) || 0;
+
+document.getElementById("borc").value =
+xerci - odendi;
+
+}
+function menuAc(){
+
+let m = document.getElementById("gearMenu");
+
+if(m.style.display=="block"){
+    m.style.display="none";
+}else{
+    m.style.display="block";
+}
+
+}
+
+async function pdfYukle(){
+
+const { jsPDF } = window.jspdf;
+let doc = new jsPDF();
+
+let t = langs[localStorage.getItem("dil") || "az"];
+
+// Servis məlumatları
+let servisAdi = localStorage.getItem("servisAdi") || "";
+let servisUnvan = localStorage.getItem("servisUnvan") || "";
+let servisTelefon = localStorage.getItem("servisTelefon") || "";
+
+doc.setFontSize(18);
+doc.text(servisAdi, 14, 15);
+
+doc.setFontSize(11);
+doc.text(servisUnvan, 14, 22);
+doc.text(servisTelefon, 14, 28);
+
+doc.setFontSize(16);
+doc.text("Servis Hesabatı", 14, 40);
+
+let rows = [];
+
+melumatlar.forEach((m,i)=>{
+
+rows.push([
+i+1,
+m.ad,
+m.telefon,
+m.marka,
+m.nomre,
+m.xidmet,
+m.status,
+m.xerci + " " + m.valyuta,
+m.odendi + " " + m.valyuta,
+m.borc + " " + m.valyuta
+]);
+
+});
+
+doc.autoTable({
+
+startY:45,
+
+head:[[
+t.orderNo,
+t.driverCol,
+t.phoneCol,
+t.carBrand,
+t.carNumber,
+t.serviceType,
+t.statusCol,
+t.totalCost,
+t.paidCol,
+t.debtCol
+]],
+
+body:rows,
+
+theme:"grid",
+
+styles:{
+fontSize:9,
+halign:"center"
+},
+
+headStyles:{
+fillColor:[41,128,185]
+}
+
+});
+
+doc.save("Servis_Hesabati.pdf");
+
+}
+function excelYukle(){
+
+let t = langs[localStorage.getItem("dil") || "az"];
+
+let toplamGelir = 0;
+let toplamBorc = 0;
+
+melumatlar.forEach(m=>{
+    toplamGelir += Number(m.odendi || 0);
+    toplamBorc += Number(m.borc || 0);
+});
+
+let data = [];
+
+data.push([t.totalOrders, melumatlar.length]);
+data.push([t.totalIncome, toplamGelir]);
+data.push([t.totalDebt, toplamBorc]);
+data.push([]);
+
+data.push([
+t.orderNo,
+t.driverCol,
+t.phoneCol,
+t.carBrand,
+t.carNumber,
+t.serviceType,
+t.statusCol,
+t.totalCost,
+t.paidCol,
+t.debtCol
+]);
+
+melumatlar.forEach((m,i)=>{
+data.push([
+i+1,
+m.ad,
+m.telefon,
+m.marka,
+m.nomre,
+m.xidmet,
+m.status,
+m.xerci,
+m.odendi,
+m.borc
+]);
+});
+
+let ws = XLSX.utils.aoa_to_sheet(data);
+
+ws["!cols"] = [
+{wch:10},
+{wch:25},
+{wch:20},
+{wch:20},
+{wch:18},
+{wch:25},
+{wch:18},
+{wch:15},
+{wch:15},
+{wch:15}
+];
+
+let wb = XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(wb, ws, "Servis");
+
+XLSX.writeFile(wb, "Servis_Hesabati.xlsx");
+
+}
+function moreAc(){
+
+let m = document.getElementById("moreMenu");
+
+if(m.style.display=="block"){
+    m.style.display="none";
+}else{
+    m.style.display="block";
+}
+
+}
+
+function zibilQutusu() {
+    if (silinenler.length === 0) {
+        alert(langs[localStorage.getItem("dil") || "az"].trashEmpty);
+        return;
+    }
+
+    let list = langs[localStorage.getItem("dil") || "az"].trashList + "\n";
+    silinenler.forEach((item, index) => {
+        list += (index + 1) + ". " + item.ad + " - " + item.nomre + "\n";
+    });
+    alert(list);
+}
+
+function berpaEt() {
+    let t = langs[localStorage.getItem("dil") || "az"];
+
+    if (silinenler.length === 0) {
+        alert(t.nothingToRestore);
+        return;
+    }
+
+    let secim = prompt(t.restorePrompt + "\n1-" + silinenler.length);
+    if (!secim) return;
+
+    secim = Number(secim) - 1;
+
+    if (isNaN(secim) || secim < 0 || secim >= silinenler.length) {
+        alert(t.wrongChoice);
+        return;
+    }
+
+    let bərpaOlunan = silinenler.splice(secim, 1)[0];
+    melumatlar.push(bərpaOlunan);
+
+    localStorage.setItem("servis", JSON.stringify(melumatlar));
+    localStorage.setItem("silinenler", JSON.stringify(silinenler));
+
+    goster();
+    alert(t.restoreSuccess);
+}
+function backupYukle(){
+
+let backup = {
+
+melumatlar: melumatlar,
+
+loginUser: localStorage.getItem("loginUser"),
+
+loginPass: localStorage.getItem("loginPass"),
+
+adminCode: localStorage.getItem("adminCode"),
+
+servisAdi: localStorage.getItem("servisAdi"),
+
+servisUnvan: localStorage.getItem("servisUnvan"),
+
+servisTelefon: localStorage.getItem("servisTelefon"),
+
+dil: localStorage.getItem("dil")
+
+};
+
+let json = JSON.stringify(backup, null, 2);
+
+let blob = new Blob([json], {type:"application/json"});
+
+let link = document.createElement("a");
+
+let tarix = new Date();
+
+let ad =
+"Servis_Backup_" +
+tarix.getFullYear() + "-" +
+String(tarix.getMonth()+1).padStart(2,"0") + "-" +
+String(tarix.getDate()).padStart(2,"0") + "_" +
+String(tarix.getHours()).padStart(2,"0") + "-" +
+String(tarix.getMinutes()).padStart(2,"0") + ".json";
+
+link.href = URL.createObjectURL(blob);
+
+link.download = ad;
+
+link.click();
+
+URL.revokeObjectURL(link.href);
+
+alert("Backup uğurla yaradıldı.");
+
+}
+function restoreYukle(){
+
+let fileInput = document.getElementById("restoreFile");
+
+fileInput.click();
+
+fileInput.onchange = function(){
+
+let file = fileInput.files[0];
+
+if(!file) return;
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+let data = JSON.parse(e.target.result);
+
+
+// məlumatları geri yüklə
+
+localStorage.setItem("servis", JSON.stringify(data.melumatlar));
+
+melumatlar = data.melumatlar;
+goster();
+localStorage.setItem("loginUser", data.loginUser);
+
+localStorage.setItem("loginPass", data.loginPass);
+
+localStorage.setItem("adminCode", data.adminCode);
+
+localStorage.setItem("servisAdi", data.servisAdi);
+
+localStorage.setItem("servisUnvan", data.servisUnvan);
+
+localStorage.setItem("servisTelefon", data.servisTelefon);
+
+//localStorage.setItem("dil", data.dil);
+
+let cariDil = localStorage.getItem("dil") || "az";
+localStorage.setItem("dil", cariDil);
+
+
+alert("✅ " + (langs[localStorage.getItem("dil") || "az"].restoreSuccess));
+
+
+location.reload();
+
+};
+
+
+reader.readAsText(file);
+
+}
+
+}
+function servisYaddaSaxla(){
+
+localStorage.setItem(
+"servisAdi",
+document.getElementById("servisAdi").value
+);
+
+localStorage.setItem(
+"servisUnvan",
+document.getElementById("servisUnvan").value
+);
+
+localStorage.setItem(
+"servisTelefon",
+document.getElementById("servisTelefon").value
+);
+
+alert("Yadda saxlanıldı");
+}
+function customAlert(mesaj, callback, showCancel = false, isPrompt = false) {
+    let modal = document.getElementById("myModal");
+    let msg = document.getElementById("modalMsg");
+    let btnYes = document.getElementById("btnYes");
+    let btnNo = document.getElementById("btnNo");
+    
+    // Input sahəsini əlavə edirik (əgər prompt-dursa)
+    let inputHtml = isPrompt ? '<br><input type="text" id="modalInput" style="margin-top:10px; width:90%;">' : '';
+    msg.innerHTML = mesaj + inputHtml;
+    
+    modal.style.display = "block";
+    btnNo.style.display = showCancel ? "inline-block" : "none";
+    
+    // Düymə adlarını sabit ingiliscə edirik:
+    btnYes.innerText = "OK"; 
+    btnNo.innerText = "Cancel"; // <-- İmtina et düyməsi həmişə "Cancel" olacaq
+
+    btnYes.onclick = function() {
+    
+        modal.style.display = "none";
+        let val = isPrompt ? document.getElementById("modalInput").value : null;
+        if (callback) callback(val);
+    };
+    
+    btnNo.onclick = function() {
+        modal.style.display = "none";
+        
+    };
+}
+
+</script>
+
+
+</div>
+
+</div>
+</body>
+</html>

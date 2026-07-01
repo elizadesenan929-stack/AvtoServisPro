@@ -1,0 +1,47 @@
+{
+  "name": "avtoservispro",
+  "version": "1.0.0",
+  "description": "Avtomobil Servisi İdarəetmə Sistemi",
+  "main": "main.js",
+  "author": "Senan Elizade",
+  "license": "ISC",
+  "type": "commonjs",
+
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "pack": "electron-builder --dir"
+  },
+
+  "build": {
+    "appId": "com.avtoservispro.app",
+    "productName": "AvtoServis Pro",
+
+    "files": [
+      "**/*",
+      "!node_modules/.cache/**"
+    ],
+
+    "directories": {
+      "buildResources": "build"
+    },
+
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AvtoServis Pro"
+    }
+  },
+
+  "devDependencies": {
+    "electron": "^42.5.0",
+    "electron-builder": "^26.15.3"
+  }
+}
